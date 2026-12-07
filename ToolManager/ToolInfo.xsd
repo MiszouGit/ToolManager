@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="ToolInfo" targetNamespace="http://tempuri.org/ToolInfo.xsd" xmlns:mstns="http://tempuri.org/ToolInfo.xsd" xmlns="http://tempuri.org/ToolInfo.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections>
+        </Connections>
+        <Tables>
+        </Tables>
+        <Sources>
+        </Sources>
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="ToolInfo" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:Generator_UserDSName="ToolInfo" msprop:Generator_DataSetName="ToolInfo">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="ToolData" msprop:Generator_UserTableName="ToolData" msprop:Generator_RowDeletedName="ToolDataRowDeleted" msprop:Generator_RowChangedName="ToolDataRowChanged" msprop:Generator_RowClassName="ToolDataRow" msprop:Generator_RowChangingName="ToolDataRowChanging" msprop:Generator_RowEvArgName="ToolDataRowChangeEvent" msprop:Generator_RowEvHandlerName="ToolDataRowChangeEventHandler" msprop:Generator_TableClassName="ToolDataDataTable" msprop:Generator_TableVarName="tableToolData" msprop:Generator_RowDeletingName="ToolDataRowDeleting" msprop:Generator_TablePropName="ToolData">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Title" msprop:Generator_UserColumnName="Title" msprop:nullValue="_empty" msprop:Generator_ColumnVarNameInTable="columnTitle" msprop:Generator_ColumnPropNameInTable="TitleColumn" msprop:Generator_ColumnPropNameInRow="Title" type="xs:string" minOccurs="0" />
+              <xs:element name="Command" msprop:Generator_UserColumnName="Command" msprop:nullValue="_empty" msprop:Generator_ColumnVarNameInTable="columnCommand" msprop:Generator_ColumnPropNameInTable="CommandColumn" msprop:Generator_ColumnPropNameInRow="Command" type="xs:string" minOccurs="0" />
+              <xs:element name="Arguments" msprop:Generator_UserColumnName="Arguments" msprop:nullValue="_empty" msprop:Generator_ColumnVarNameInTable="columnArguments" msprop:Generator_ColumnPropNameInTable="ArgumentsColumn" msprop:Generator_ColumnPropNameInRow="Arguments" type="xs:string" minOccurs="0" />
+              <xs:element name="InitialDir" msprop:Generator_UserColumnName="InitialDir" msprop:nullValue="_empty" msprop:Generator_ColumnVarNameInTable="columnInitialDir" msprop:Generator_ColumnPropNameInTable="InitialDirColumn" msprop:Generator_ColumnPropNameInRow="InitialDir" type="xs:string" minOccurs="0" />
+              <xs:element name="Prompt" msprop:Generator_UserColumnName="Prompt" msprop:Generator_ColumnPropNameInRow="Prompt" msprop:Generator_ColumnVarNameInTable="columnPrompt" msprop:Generator_ColumnPropNameInTable="PromptColumn" type="xs:boolean" default="false" minOccurs="0" />
+              <xs:element name="ImageIndex" msprop:Generator_UserColumnName="ImageIndex" msprop:Generator_ColumnVarNameInTable="columnImageIndex" msprop:Generator_ColumnPropNameInRow="ImageIndex" msprop:Generator_ColumnPropNameInTable="ImageIndexColumn" type="xs:int" default="-1" minOccurs="0" />
+              <xs:element name="ShortcutKey" msprop:Generator_UserColumnName="ShortcutKey" msprop:Generator_ColumnVarNameInTable="columnShortcutKey" msprop:Generator_ColumnPropNameInRow="ShortcutKey" msprop:Generator_ColumnPropNameInTable="ShortcutKeyColumn" type="xs:int" default="0" minOccurs="0" />
+              <xs:element name="ShowOnToolbar" msprop:Generator_UserColumnName="ShowOnToolbar" msprop:Generator_ColumnPropNameInRow="ShowOnToolbar" msprop:Generator_ColumnVarNameInTable="columnShowOnToolbar" msprop:Generator_ColumnPropNameInTable="ShowOnToolbarColumn" type="xs:boolean" default="false" minOccurs="0" />
+              <xs:element name="Index" msprop:Generator_UserColumnName="Index" msprop:Generator_ColumnVarNameInTable="columnIndex" msprop:Generator_ColumnPropNameInRow="Index" msprop:Generator_ColumnPropNameInTable="IndexColumn" type="xs:int" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="FixedTool" msprop:Generator_UserTableName="FixedTool" msprop:Generator_RowDeletedName="FixedToolRowDeleted" msprop:Generator_RowChangedName="FixedToolRowChanged" msprop:Generator_RowClassName="FixedToolRow" msprop:Generator_RowChangingName="FixedToolRowChanging" msprop:Generator_RowEvArgName="FixedToolRowChangeEvent" msprop:Generator_RowEvHandlerName="FixedToolRowChangeEventHandler" msprop:Generator_TableClassName="FixedToolDataTable" msprop:Generator_TableVarName="tableFixedTool" msprop:Generator_RowDeletingName="FixedToolRowDeleting" msprop:Generator_TablePropName="FixedTool">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Title" msprop:Generator_UserColumnName="Title" msprop:Generator_ColumnPropNameInRow="Title" msprop:Generator_ColumnVarNameInTable="columnTitle" msprop:Generator_ColumnPropNameInTable="TitleColumn" type="xs:string" minOccurs="0" />
+              <xs:element name="ImageIndex" msprop:Generator_UserColumnName="ImageIndex" msprop:Generator_ColumnPropNameInRow="ImageIndex" msprop:Generator_ColumnVarNameInTable="columnImageIndex" msprop:Generator_ColumnPropNameInTable="ImageIndexColumn" type="xs:int" minOccurs="0" />
+              <xs:element name="ShortcutKey" msprop:Generator_UserColumnName="ShortcutKey" msprop:Generator_ColumnPropNameInRow="ShortcutKey" msprop:Generator_ColumnVarNameInTable="columnShortcutKey" msprop:Generator_ColumnPropNameInTable="ShortcutKeyColumn" type="xs:int" minOccurs="0" />
+              <xs:element name="ShowOnToolbar" msprop:Generator_UserColumnName="ShowOnToolbar" msprop:Generator_ColumnPropNameInRow="ShowOnToolbar" msprop:Generator_ColumnVarNameInTable="columnShowOnToolbar" msprop:Generator_ColumnPropNameInTable="ShowOnToolbarColumn" type="xs:boolean" default="false" minOccurs="0" />
+              <xs:element name="Index" msprop:Generator_UserColumnName="Index" msprop:Generator_ColumnPropNameInRow="Index" msprop:Generator_ColumnVarNameInTable="columnIndex" msprop:Generator_ColumnPropNameInTable="IndexColumn" type="xs:int" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

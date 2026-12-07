@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio per-user files
+.vs/
+*.suo
+*.user
+
+# CodeProject download zips (copies of the source in this repo)
+*.zip

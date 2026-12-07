@@ -1,0 +1,438 @@
+<!--------------------------------------------------------------------------->  
+<!--                           INTRODUCTION                                
+
+ The Code Project article submission template (HTML version)
+
+Using this template will help us post your article sooner. To use, just 
+follow the 3 easy steps below:
+ 
+     1. Fill in the article description details
+     2. Add links to your images and downloads
+     3. Include the main article text
+
+That's all there is to it! All formatting will be done by our submission
+scripts and style sheets. 
+
+-->  
+<!--------------------------------------------------------------------------->  
+<!--                        IGNORE THIS SECTION                            -->
+<html>
+<head>
+<title>The Code Project</title>
+<Style>
+BODY, P, TD { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 10pt }
+H2,H3,H4,H5 { color: #ff9900; font-weight: bold; }
+H2 { font-size: 13pt; }
+H3 { font-size: 12pt; }
+H4 { font-size: 10pt; color: black; }
+PRE { BACKGROUND-COLOR: #FBEDBB; FONT-FAMILY: "Courier New", Courier, mono; WHITE-SPACE: pre; }
+CODE { COLOR: #990000; FONT-FAMILY: "Courier New", Courier, mono; }
+</style>
+<link rel="stylesheet" type=text/css href="http://www.codeproject.com/styles/global.css">
+</head>
+<body bgcolor="#FFFFFF" color=#000000>
+<!--------------------------------------------------------------------------->  
+
+
+<!-------------------------------     STEP 1      --------------------------->
+<!--  Fill in the details (CodeProject will reformat this section for you) -->
+
+<pre>
+Title:       Visual Studio Style Tool Manager 
+Author:      Miszou 
+Email:       codeproject@miszou.com
+Member ID:   108413
+Language:    C# 2.0
+Platform:    Windows, .NET 2.0
+Technology:  .NET
+Level:       Intermediate
+Description: 
+Section      Suggest a section...
+SubSection   Suggest a subsection...
+</pre>
+
+<!-------------------------------     STEP 2      --------------------------->
+<!--  Include download and sample image information.                       --> 
+
+<ul class=download>
+<li><a href="Article_demo.zip">Download demo project - XXX Kb </a></li>
+<li><a href="Article_src.zip">Download source - XXX Kb</a></li>
+</ul>
+
+<p><img src="ToolManagerEditor.png"></p>
+
+<!-------------------------------     STEP 3      --------------------------->
+<!--  Add the article text. Please use simple formatting (<h2>, <p> etc)   --> 
+
+<h2>Introduction</h2>
+
+<p>The ToolManager is a reusable component for managing external programs in your application. It is modeled
+on the "External Tools" feature in Visual Studio 2005, but contains several additional features, such as being able to
+assign hotkeys and images to commands.</p>
+
+<h2>Installing the ToolManager</h2>
+<p>Add a reference to ToolManager.dll to your project, or alternatively, add the entire project to your solution
+and add a reference to the ToolManager project. If you choose the latter method, you should also ensure that the
+ToolManager is built before your own project, by modifying the project dependencies accordingly.</p>
+
+<h2>Using the code</h2>
+<p>Be sure to look at the demo application, as much of this document is taken directly from it. Also, it will help you to
+understand key ideas, such as macros, if you have played around with the ToolManager beforehand.</p>
+<p>Create an instance of the tool manager in your main window class.</p>
+<pre><code>protected Miszou.ToolManager.Tools mTools;</code></pre>
+<p>In the contructor for the main window, add a call to a new method, <code>InitializeTools</code>. This step is not strictly
+necessary, but it keeps your code nicely organized, and separates the ToolManager stuff from everything else.</p>
+<pre><code>public Form1()
+{
+	InitializeComponent();
+	InitializeTools();		// Add this line
+}</code></pre>
+<p>The <code>InitializeTools()</code> function is where all the initialization of the ToolManager takes place. The following code
+is taken from the demo application, and will be explained in detail.</p>
+<pre lang="cs">
+protected void InitializeTools()
+{
+	// List of Command Macros supported by your application
+	List&lt;Macro&gt; macroList = new List&lt;Macro&gt;();
+	macroList.Add(new Macro("$(SearchTerm)", "Search Term"));
+	macroList.Add(new Macro(string.Empty, string.Empty));
+	macroList.Add(new Macro("$(Date)", "System Date"));
+	macroList.Add(new Macro("$(Time)", "System Time"));
+	macroList.Add(new Macro(string.Empty, string.Empty));
+	macroList.Add(new Macro("$(ComputerName)", "Computer Name" ));
+	macroList.Add(new Macro("$(UserName)", "User Name"));
+
+	// Folder macros
+	List&lt;Macro&gt; folderList = new List&lt;Macro&gt;();
+	folderList.Add(new Macro("$(AppDir)", "Application Directory"));
+	folderList.Add(new Macro("$(ProgramFiles)", "Program Files"));
+	folderList.Add(new Macro("$(MyDocuments)", "My Documents"));
+
+	// Tool images
+	ImageList imageList = new ImageList();
+	imageList.Images.Add("Calculator", global::ToolManagerDemo.Properties.Resources.IMG_CALC);
+	imageList.Images.Add("Console", global::ToolManagerDemo.Properties.Resources.IMG_CONSOLE);
+	imageList.Images.Add("Pencil", global::ToolManagerDemo.Properties.Resources.IMG_PENCIL);
+
+	// Ordinarily, we should load the tools from a folder that a non-priveleged user can
+	// write to, such as Environment.SpecialFolder.LocalApplicationData.
+	// However, for the purposes of this Demo project and the lack of a proper installation package,
+	// the Tool data is stored in the application folder instead.
+	string strFile = Path.Combine( Application.StartupPath, "Tools.xml");
+
+	// Create the ToolManager
+	mTools = new Tools(strFile,
+		macroList, folderList, new Tools.MacroExpander(ExpandToolMacros), imageList);
+
+	// Load the Fixed tools.
+	// This file can be stored in an area that non-priveleged users cannot write to, such 
+	// as the application installation folder.
+	string strFixedTools = Path.Combine( Application.StartupPath, "FixedTools.xml" );
+	mTools.LoadFixedTools(strFixedTools);
+
+	// Add the tools to the menu and toolbar
+	mTools.BuildToolMenu(mnuTools, 0);
+	mTools.BuildToolBar(toolStrip1, 2, false, ToolStripItemDisplayStyle.ImageAndText);
+}
+</pre>
+<p>Now that may look like a lot of code, especially for something that claims to be able to manage your external
+tools for you, but it's actually a lot simpler than it looks!</p>
+<h3>Creating Macros</h3>
+<p>The first thing that happens is a list of Command <code>Macro</code> objects is created. These macro objects are nothing more
+than two strings of text - the macro that your code will translate to something else (more on this later), and a 
+more friendly description of the macro that will be displayed by the ToolManager when the user clicks the arrow button
+to the right of the <i>Arguments</i> or <i>Initial Directory</i> fields. For example, the following <code>Macro</code>
+definition will create a macro, <code>$(Date)</code> that is replaced by the system date before the command is executed.</p>
+<pre lang="cs">
+List&lt;Macro&gt; macroList = new List&lt;Macro&gt;();
+macroList.Add( new Macro( "$(Date)", "System Date" ) );
+</pre>
+<p>A macro with an empty string for both the Name and Description will create a Separator between the menu items on the
+popup macro list.</p>
+<p>Next, a list of Folder Macros are created. These items are functionally the same as Command Macros, but
+will be shown next to the <i>Initial Directory</i> textbox in the <code>ToolManagerEditor</code>, instead of the 
+<i>Arguments</i> textbox (See the diagram at the top of the page).</p>
+<h3>Tool Images</h3>
+<p>Each <code>Tool</code> in the <code>ToolManager</code> list can have an image associated with it. In this demo application
+I have used the Silk Icons from
+<a href="http://www.famfamfam.com/lab/icons/silk/">www.famfamfam.com/</a>[<a href="http://www.famfamfam.com/lab/icons/silk/" target="_blank" title="New Window">^</a>],
+as they look really good and are ideal for this purpose. Furthermore, they're free.</p>
+<p>Each icon has been added to the resource file of the Demo Application, and is then added to an <code>ImageList</code>, which will
+be passed to the <code>Tools</code> constructor, along with the macro definitions. The text for the image will be displayed,
+along with the image itself, in the ToolManagerEditor allowing the user to pick a suitable icon for each tool.</p>
+<pre lang="cs">
+// Create a list of images that can be assigned to the Tools
+ImageList imageList = new ImageList();
+imageList.Images.Add( "Calculator", global::ToolManagerDemo.Properties.Resources.IMG_CALC );
+</pre>
+<h3>Construction</h3>
+Now that we've created our <code>Macro</code> definitions and image list, it's time to create the ToolManager itself. 
+The following code invokes the constructor and creates the ToolManager instance.
+<pre lang="cs">
+// Create the ToolManager
+mTools = new Tools(
+	strFile,                                     // Filename that is used to load/save the Tools
+	macroList,                                   // List of application-defined Command macros
+	folderList,                                  // List of application-defined Folder macros
+	new Tools.MacroExpander(ExpandToolMacros),   // Delegate that will be used to translate the macros
+	imageList);                                  // List of images that can be assigned to the Tools
+</pre>
+<p>The <code>strFile</code> parameter is the name of a file that the ToolManager will use to persist the list of <code>Tool</code>
+objects. It should be located in a folder that the end-user will have permission to write to. If the file does not exist, it
+will be created when the first tool is added to the <code>ToolManager</code> by the user.
+<p><code>macroList</code>, <code>folderList</code> and <code>imageList</code> are the lists of <code>Macros</code> and images that
+we created earlier.</p>
+<h3>Macro Expansion</h3>
+<p>The fourth parameter to the constructor requires some additional explanation. It is a delegate function that the <code>ToolManager</code>
+will call whenever it needs to expand a <code>Macro</code>. Since the <code>ToolManager</code> cannot possibly know the meaning
+of any of your macros, it is up to your application to translate them whenever necessary.</p>
+<p>A simple <code>Tools.MacroExpander</code> function is basically a string replace operation that replaces the macro with it's actual
+value. For example, <code>$(Date)</code> might become <b>07/29/2007</b>. The method below is an example of a <code>Tools.MacroExpander</code>
+delegate taken from the demo application.</p>
+<pre lang="cs">
+protected String ExpandToolMacros(String str)
+{
+	// Command Expansion
+	str = str.Replace("$(SearchTerm)", listBox1.Items[ listBox1.SelectedIndex ].ToString() );
+	str = str.Replace("$(Date)", DateTime.Today.ToShortDateString());
+	str = str.Replace("$(Time)", DateTime.Now.ToShortTimeString());
+	str = str.Replace("$(ComputerName)", SystemInformation.ComputerName );
+	str = str.Replace("$(UserName)", Environment.UserName);
+
+	// Folder Expansion
+	str = str.Replace("$(AppDir)", Application.StartupPath);
+	str = str.Replace("$(ProgramFiles)", Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
+	str = str.Replace("$(MyDocuments)", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+
+	return str;
+}
+</pre>
+<p>Note that it is not necesary to have your macros take the form of <code>$(macro)</code> - you can use any string that
+you choose. I have ony used the <code>$(macro)</code> notation as that is the same format that Visual Studio uses. It is
+entirely up to you, and your application, what your macros look like.</p>
+<h3>Fixed Tools</h3>
+<p>As well as user-defined tools, you can also provide a set of tools that the user is not allowed to edit or remove. These
+tools are referred to as <i>Fixed Tools</i>. This feature is intended for use in controlled corporate environments
+where your application will have access to a known set of utilities and external applications. You can <i>fix</i> the 
+settings for these tools, so that users cannot break them by changing the parameters, or by deleting them.</p>
+<p>I use a set of fixed tools in a corporate application that allows users to launch several other internal applications,
+the company website and even a context-sensitive Google search, using <code>Macro</code> expansion to substitute
+the search string. (The demo application contains an example of this, using <code>Macro</code> expansion
+to look up words in
+<a href="http://dictionary.reference.com/">dictionary.com</a>[<a href="http://dictionary.reference.com/" target="_blank" title="New Window">^</a>]).</p>
+<p>If you are not in a corporate environment, it is not recommended that you use the fixed tools feature, as you cannot 
+necessarily guarantee that your users will have access to all of the required applications. Furthermore, if you wish to
+ship your application with a predefined toolset, you should probably just use the standard tools and ensure that
+any <code>Tool</code> file that you provide is installed into a folder that the end-user can write to, such as
+<code>Environment.SpecialFolder.LocalApplicationData</code>.</p>
+<p>The easiest way to create a fixed toolset is to create a "normal" toolset, using the ToolManager, and then rename
+or move the created file. You can then pass this filename to the <code>LoadFixedTools</code> method.</p>
+<pre lang="cs">
+// Load the Fixed tools.
+// This file can be stored in an area that non-priveleged users cannot write to, such 
+// as the application installation folder.
+string strFixedTools = Path.Combine( Application.StartupPath, "FixedTools.xml" );
+mTools.LoadFixedTools(strFixedTools);
+</pre>
+<h3>Adding the Tools to the Application Menu and Toolbar</h3>
+<p>The ToolManager contains several functions that facilitate adding the tools to a menu or a toolbar. Simply call the 
+<code>BuildToolMenu</code> method, passing in the appropriate MenuStrip and the offset in the menu at which to add the tools.</p>
+<pre lang="cs">
+// Add the tools to the menu and toolbar
+mTools.BuildToolMenu(
+	mnuTools,    // The menu to which to add the tools.
+	0);          // The offset in the menu where the tools should be added.
+mTools.BuildToolBar(
+	toolStrip1,  // The Toolstrip to which to add the tools
+	2,           // The offset in the toolstrip where the tools should be added.
+	false,       // Don't add all tools to the toolbar
+	ToolStripItemDisplayStyle.ImageAndText);	 // The style of buttons for the tools
+</pre>
+<p>Similarly, to add the tools to a toolbar, call the <code>BuildToolBar</code> method. However, there are couple of extra parameters
+required when building a toolbar, the first of which is a boolean value that determines whether <i>all</i> the tools
+are added to the toolbar, or only those that have been explicitly added to the toolbar by the user.</p>
+<p>The ToolEditor (which will be explained in greater detail later) gives the user the option of adding tools to a toolbar.
+However, your application may not support a toolbar, or you may want to force all tools to appear on the toolbar, regardless
+of whether the user elects to display the tool on a toolbar. Simply pass <code>true</code> as the 3rd parameter to
+<code>BuildToolBar</code>, and all tools wll be added, regardless of whether the user selected it or not. Note that the ToolEditor
+can optionally hide the <i>Add tool to toolbar</i> setting if it is not required.</p>
+<p>The ToolManager will automatically bind the appropriate events to the <code>Tool</code>, so that the actual execution
+of the <code>Tool</code> is also managed by the ToolManager. There is no need to handle events or launch the Tools yourself. However, 
+if necessary, you can execute a <code>Tool</code> by calling its <code>Execute</code> method yourself.</p>
+<h3>Invoking the ToolEditor</h3>
+<p>To invoke the ToolEditor to allow the user to modify their tool settings, simply create an event handler and 
+add the following code. In this case, the event is fired from a menu item.</p>
+<p>The <code>Edit</code> method returns a <code>DialogResult</code> indicating whether the ToolEditor was cancelled or not. If
+the method returns <code>DialogResult.OK</code>, then we simply remove the current toolset from the menu and toolbar, by calling
+<code>RemoveToolMenu</code> and <code>RemoveToolBar</code> respectively, and then add the new toolset back into the menu, by
+calling <code>BuildToolMenu</code> and <code>BuildToolBar</code>, as we saw above.</p>
+<pre lang="cs">
+private void mnuTools_Click(object sender, EventArgs e)
+{
+	// Invoke the ToolEditor
+	if (mTools.Edit(Tools.EditFlags.AllowLockedUIEdit | Tools.EditFlags.PromptToSave | Tools.EditFlags.ShowToolBarButton) == DialogResult.OK)
+	{
+		// Remove the old tools from the menu/toolbar
+		mTools.RemoveToolMenu(mnuTools);
+		mTools.RemoveToolBar(toolStrip1);
+
+		// Add the new tool defintions
+		mTools.BuildToolMenu(mnuTools, 0);
+		mTools.BuildToolBar(toolStrip1, 2, false, ToolStripItemDisplayStyle.ImageAndText);
+	}
+}
+</pre>
+<p>The ToolEditor is invoked with a set of flags that determine its behavior.</p>
+<table cellspacing=0 cellpadding=5 border=1>
+	<tr><td><b>AllowLockedUIEdit</b></td><td>Determines whether the Tool Editor
+		allows the user to change the Hotkeys and image associated with fixed tools. Fixed tools are 
+		normally not modifiable by the user, but they may want to assign their own image or hotkeys.</td></tr>
+	<tr><td><b>PromptToSave</b></td><td>If this flag is specified, the ToolEditor will prompt the user to save any changes
+		if the dialog is cancelled.</td></tr>
+	<tr><td><b>ShowToolBarButton</b></td><td>This flag will cause the ToolEditor to display a check box that says 
+		"Add this tool to the toolbar". If you want to add all tools to the toolbar, or if your application does not have 
+		a toolbar, you can skip this flag to prevent the checkbox from appearing.</td></tr>
+</table>
+<h3>Managing your own Tools</h3>
+<p>While the ToolManager does an admirable job of maintaining lists of user-defined tools and you should rarely need
+to manage the tool list manually or create your own tools programmatically, there may be a time when you
+need to do such things. The main <code>Tools</code> collection can be enumerated in a <code>foreach</code> loop.
+You may need to do this if you want to add the tools to something other than a menu or toolbar, for example.</p>
+<p>To create a new <code>Tool</code>, call one of the overloaded <code>CreateTool</code> methods. The new tool will 
+automatically be added to the ToolManagers internal list.</p>
+
+<h2>Summary of Public Classes, Methods and Properties</h2>
+<table cellspacing=0 cellpadding=5 border=1>
+	<tr>
+		<td rowspan=12 valign=top><code>Tools</code></td>
+		<td colspan=2>The main ToolManager class. Contains methods for constructing and managing a list of user-defined tools.</td>
+	</tr>
+	<tr>
+		<td colspan=2><b>Properties</b></td>
+	</tr>
+	<tr>
+		<td><code>Count</code></td>
+		<td>Returns the number of <code>Tool</code> objects currently managed by this ToolManager</td>
+	</tr>
+	<tr>
+		<td colspan=2><b>Methods</b></td>
+	</tr>
+	<tr>
+		<td><code>BuildToolBar</code></td>
+		<td>Adds the current tool definitions to a user-supplied ToolStrip</td>
+	</tr>
+	<tr>
+		<td><code>BuildToolMenu</code></td>
+		<td>Adds the current tool definitions to a user-supplied ToolStripDropDownItem</td>
+	</tr>
+	<tr>
+		<td><code>CreateTool</code></td>
+		<td>Creates a new <code>Tool</code> and adds it to the list of managed tools. You should not normally need to call
+			this method, as <code>Tool</code> creation is managed automatically.</td>
+	</tr>
+	<tr>
+		<td><code>Edit</code></td>
+		<td>Invoke the ToolEditor dialog.</td>
+	</tr>
+	<tr>
+		<td><code>LoadFixedTools</code></td>
+		<td>Loads a fixed toolset and merges it with the users personal <code>Tool</code> items.</td>
+	</tr>
+	<tr>
+		<td><code>MacroExpander</code></td>
+		<td>A delegate method that is implemented in your application. The ToolManager will call this method whenever
+		it needs to expand a <code>Macro</code>.</td>
+	</tr>
+	<tr>
+		<td><code>RemoveToolBar</code></td>
+		<td>Removes the list of <code>Tool</code> items from the specified Menu.</td>
+	</tr>
+	<tr>
+		<td><code>RemoveToolMenu</code></td>
+		<td>Removes the list of <code>Tool</code> items from the specified Toolbar.</td>
+	</tr>
+	<tr>
+		<td rowspan=14 valign=top><code>Tool</code></td>
+		<td colspan=2>An instance of a <code>Tool</code>. You should not normally interact with this class directly, as the ToolManager can
+		handle everything for you.</td>
+	</tr>
+	<tr>
+		<td colspan=2><b>Properties</b></td>
+	</tr>
+	<tr>
+		<td><code>Args</code></td>
+		<td>A string representing the arguments to be passed to <code>Command</code>, before <code>Macro</code> expansion takes place.</td>
+	</tr>
+	<tr>
+		<td><code>Command</code></td>
+		<td>The command that will be executed.</td>
+	</tr>
+	<tr>
+		<td><code>ImageIndex</code></td>
+		<td>The index into the ImageList of the image to associate with this <code>Tool</code>.</td>
+	</tr>
+	<tr>
+		<td><code>InitialDir</code></td>
+		<td>The starting directory that <code>Command</code> will be executed in.</td>
+	</tr>
+	<tr>
+		<td><code>Locked</code></td>
+		<td>Read-only property that indicates whether a <code>Tool</code> is fixed.</td>
+	</tr>
+	<tr>
+		<td><code>Prompt</code></td>
+		<td>A boolean that determines whether the user will be prompted for <code>Args</code> prior to executing the <code>Command</code>.</td>
+	</tr>
+	<tr>
+		<td><code>ShortcutDisplayString</code></td>
+		<td>The text for any keyboard shortcut that has been defined for this <code>Tool</code>.</td>
+	</tr>
+	<tr>
+		<td><code>ShowOnToolBar</code></td>
+		<td>Boolean value indicating whether the <code>Tool</code> should be displayed on a Toolbar.</td>
+	</tr>
+	<tr>
+		<td><code>Title</code></td>
+		<td>The text that is displayed on the menu for the <code>Tool</code>.</td>
+	</tr>
+	<tr>
+		<td><code>Command</code></td>
+		<td>The command that will be executed.</td>
+	</tr>
+	<tr>
+		<td colspan=2><b>Methods</b></td>
+	</tr>
+	<tr>
+		<td><code>Execute</code></td>
+		<td>Executes the <code>Command</code> associated with this <code>Tool</code>. Prior to execution, the delegate function,
+		<code>Tools.MacroExpander</code> is called to translate all <code>Macro</code> items.</td>
+	</tr>
+	<tr>
+		<td rowspan=4 valign=top><code>Macro</code></td>
+		<td colspan=2>A <code>Macro</code> definition.</td>
+	</tr>
+	<tr>
+		<td colspan=2><b>Properties</b></td>
+	</tr>
+	<tr>
+		<td><code>Name</code></td>
+		<td>The name of the <code>Macro</code>, for example <code>$(Date)</code>.</td>
+	</tr>
+	<tr>
+		<td><code>Description</code></td>
+		<td>The description of the <code>Macro</code>, for example <i>System Date</i>.</td>
+	</tr>	
+</table>
+
+<h2>Summary</h2>
+<p>The ToolManager can be a useful addition to an application, giving it a more professional, "complete" feel. Hopefully,
+you will find it useful and easy to incorporate into your own projects.</p>
+
+<h2>Release History</h2>
+<ul>
+	<li>Version 1.0 (07/29/2007) - Initial Version</li>
+</ul>
+
+<!-------------------------------    That's it!   --------------------------->
+</body>
+</html>

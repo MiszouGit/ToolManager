@@ -1,0 +1,14 @@
+<?xml version="1.0" standalone="yes"?>
+<ToolInfo xmlns="http://tempuri.org/ToolInfo.xsd">
+  <ToolData>
+    <Title>Windows Explorer</Title>
+    <Command>explorer</Command>
+    <Arguments>/e,/select,$(AppDir)\ToolManagerDemo.exe</Arguments>
+    <InitialDir />
+    <Prompt>false</Prompt>
+    <ImageIndex>-1</ImageIndex>
+    <ShortcutKey>0</ShortcutKey>
+    <ShowOnToolbar>false</ShowOnToolbar>
+    <Index>0</Index>
+  </ToolData>
+</ToolInfo>

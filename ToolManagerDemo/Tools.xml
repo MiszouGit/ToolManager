@@ -1,0 +1,65 @@
+<?xml version="1.0" standalone="yes"?>
+<ToolInfo xmlns="http://tempuri.org/ToolInfo.xsd">
+  <ToolData>
+    <Title>Dictionary</Title>
+    <Command>http://dictionary.reference.com/browse/$(SearchTerm)</Command>
+    <Arguments />
+    <InitialDir />
+    <Prompt>false</Prompt>
+    <ImageIndex>-1</ImageIndex>
+    <ShortcutKey>393216</ShortcutKey>
+    <ShowOnToolbar>true</ShowOnToolbar>
+    <Index>0</Index>
+  </ToolData>
+  <ToolData>
+    <Title>Thesaurus</Title>
+    <Command>http://thesaurus.reference.com/browse/$(SearchTerm)</Command>
+    <Arguments />
+    <InitialDir />
+    <Prompt>false</Prompt>
+    <ImageIndex>-1</ImageIndex>
+    <ShortcutKey>393300</ShortcutKey>
+    <ShowOnToolbar>true</ShowOnToolbar>
+    <Index>1</Index>
+  </ToolData>
+  <ToolData>
+    <Title>Notepad</Title>
+    <Command>C:\WINDOWS\NOTEPAD.EXE</Command>
+    <Arguments />
+    <InitialDir>$(MyDocuments)</InitialDir>
+    <Prompt>true</Prompt>
+    <ImageIndex>-1</ImageIndex>
+    <ShortcutKey>393216</ShortcutKey>
+    <ShowOnToolbar>false</ShowOnToolbar>
+    <Index>2</Index>
+  </ToolData>
+  <ToolData>
+    <Title>Calculator</Title>
+    <Command>C:\WINDOWS\system32\calc.exe</Command>
+    <Arguments />
+    <InitialDir />
+    <Prompt>false</Prompt>
+    <ImageIndex>-1</ImageIndex>
+    <ShortcutKey>393283</ShortcutKey>
+    <ShowOnToolbar>false</ShowOnToolbar>
+    <Index>3</Index>
+  </ToolData>
+  <ToolData>
+    <Title>Who am I?</Title>
+    <Command>cmd</Command>
+    <Arguments>/K echo You are user "$(UserName)" on computer "$(ComputerName)"</Arguments>
+    <InitialDir />
+    <Prompt>false</Prompt>
+    <ImageIndex>-1</ImageIndex>
+    <ShortcutKey>0</ShortcutKey>
+    <ShowOnToolbar>false</ShowOnToolbar>
+    <Index>4</Index>
+  </ToolData>
+  <FixedTool>
+    <Title>Windows Explorer</Title>
+	  <ImageIndex>-1</ImageIndex>
+	  <ShortcutKey>0</ShortcutKey>
+	  <ShowOnToolbar>false</ShowOnToolbar>
+	  <Index>5</Index>
+  </FixedTool>
+</ToolInfo>

@@ -1,0 +1,526 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" >
+<HTML>
+	<HEAD>
+		<title>Article Helper 1.3</title>
+		<script language="javascript">
+			function IsIE()
+			{
+				var browser=navigator.appName;
+				if (browser == "Microsoft Internet Explorer")
+					return true;
+				else
+					return false;
+			}
+
+			function ShowPreview()
+			{
+				previewarea.innerHTML = '<table border=1 width=100% height=100% cellpadding=0 cellspacing=0><tr><td valign=top align=left>' + Form1.inputarea.value + '</td></tr></table>';
+				document.Form1.inputarea.focus();
+			}
+
+			function SelectAll()
+			{
+				document.Form1.inputarea.select();
+			}
+
+			function CopyToClipBoard() 
+			{
+				var objTextArea = document.Form1.inputarea;
+
+				objTextArea.focus();
+				var objSelectedTextRange = document.selection.createRange();
+				var strSelectedText = objSelectedTextRange.text;
+
+				if (strSelectedText.length == 0)
+				{
+					alert("Please select text within the article to copy.");
+					return false;
+				}
+				else
+				{
+					objSelectedTextRange.execCommand("Copy");
+				}
+			}
+
+			function CutToClipBoard() 
+			{
+				var objTextArea = document.Form1.inputarea;
+
+				objTextArea.focus();
+				var objSelectedTextRange = document.selection.createRange();
+				var strSelectedText = objSelectedTextRange.text;
+
+				if (strSelectedText.length == 0)
+				{
+					alert("Please select text within the article to cut.");
+					return false;
+				}
+				else
+				{
+					objSelectedTextRange.execCommand("Cut");
+				}
+			}
+
+			function PastFromClipBoard() 
+			{
+				var objTextArea = document.Form1.inputarea;
+
+				objTextArea.focus();
+				var objSelectedTextRange = document.selection.createRange();
+
+				objSelectedTextRange.execCommand("Paste");
+			}
+
+			function DeleteSelectedText() 
+			{
+				var objTextArea = document.Form1.inputarea;
+
+				objTextArea.focus();
+				var objSelectedTextRange = document.selection.createRange();
+				var strSelectedText = objSelectedTextRange.text;
+
+				if (strSelectedText.length == 0)
+				{
+					alert("Please select text within the article to delete.");
+					return false;
+				}
+				else
+				{
+					objSelectedTextRange.execCommand("Delete");
+				}
+			}
+			
+			function InsertText(strInsertText) 
+			{
+				if (strInsertText <= 0) return false;
+				var objTextArea = document.Form1.inputarea;
+				if (objTextArea)
+				{
+
+					if (strInsertText == 'space')
+					{
+						strInsertText = '&nbsp;';
+					}
+					else if (strInsertText == 'lt')
+					{
+						strInsertText = '&lt;';
+					}
+					else if (strInsertText == 'gt')
+					{
+						strInsertText = '&gt;';
+					}
+					else if (strInsertText == 'amp')
+					{
+						strInsertText = '&amp;';
+					}
+					else if (strInsertText == 'quot')
+					{
+						strInsertText = '&quot;';
+					}
+								
+					if (document.selection && document.selection.createRange)
+					{
+						objTextArea.focus();
+						var objSelectedTextRange = document.selection.createRange();
+						var strSelectedText = objSelectedTextRange.text;
+						objSelectedTextRange.text = strInsertText + strSelectedText;
+					}
+					else
+					{
+						objTextArea.value += strInsertText;
+						objTextArea.focus();
+					}
+
+				}
+				return false;
+			}
+
+			function ToggleWrapSelection(strTag) 
+			{
+				if (strTag.length <= 0) return false;
+				
+				var StartTag = "<" + strTag + ">";
+				var EndTag   = "</" + strTag + ">";
+
+				var objTextArea = document.Form1.inputarea;
+				if (objTextArea)
+				{
+					if (document.selection && document.selection.createRange)
+					{
+						objTextArea.focus();
+						var objSelectedTextRange = document.selection.createRange();
+						var strSelectedText = objSelectedTextRange.text;
+						var nStrtLen = StartTag.length;
+						var nEndLen  = EndTag.length;
+						var nSelLen  = strSelectedText.length;
+						
+						if (strSelectedText.substr(0, nStrtLen) == StartTag &&
+							strSelectedText.substr(nSelLen-nEndLen) == EndTag)
+						{
+							objSelectedTextRange.text = strSelectedText.substr(nStrtLen, nSelLen-nStrtLen-nEndLen);
+						}
+						else
+							objSelectedTextRange.text = StartTag + strSelectedText + EndTag;
+							
+						if (strSelectedText.length == 0)
+						{
+							objSelectedTextRange.move("character", -(strTag.length + 3));
+							objSelectedTextRange.select();
+						}
+						objTextArea.focus();
+					}
+					else
+					{
+						var strAppendText = StartTag + EndTag;
+						objTextArea.value += strAppendText;
+						objTextArea.focus();
+					}
+				}
+				return false;
+			}
+			
+			function InLinkErAte(NewWindow) 
+			{
+				var objTextArea = document.Form1.inputarea;
+				if (objTextArea)
+				{
+					if (document.selection && document.selection.createRange)
+					{
+						objTextArea.focus();
+						var objSelectedTextRange = document.selection.createRange();
+						var strSelectedText = objSelectedTextRange.text;
+						var objRegEx = new RegExp("(ht|f)tps?:\/\/");
+						var strProtocol = "";
+						if (strSelectedText.length == 0)
+						{
+							if (NewWindow) 
+							{
+								alert("Please select a URL within the article text to convert.");
+								return false;
+							}
+						}
+						else
+						{
+							if (!objRegEx.test(strSelectedText)) strProtocol = "http://";
+						}
+						
+						var URI = strProtocol + strSelectedText;
+
+						var offset = 0;
+						if (NewWindow)
+						{
+							objSelectedTextRange.text = "<a href=\"" + URI + "\">" + strSelectedText
+														+ "</a>[<a target=_blank title='New Window' href=\"" 
+														+ URI + "\">^</a>]";
+							offset = 8 + URI.length + 47;
+						}
+						else
+						{
+							objSelectedTextRange.text = "<a href=\"" + URI + "\">"
+														+ strSelectedText + "</a>";
+							offset = 4;
+						}
+			       
+						if (strSelectedText.length == 0)
+						{
+							objSelectedTextRange.move("character", -offset);
+							objSelectedTextRange.select();
+						}
+					}
+					else
+					{
+						var strAppendText = "<a href=\"\"" + strTarget + "></a>";
+						objTextArea.value += strAppendText;
+						objTextArea.focus();
+					}
+				}
+				return false;
+			}
+			
+			function ImageErAte() 
+			{
+				var objTextArea = document.Form1.inputarea;
+				if (objTextArea)
+				{
+					if (document.selection && document.selection.createRange)
+					{
+						objTextArea.focus();
+						var objSelectedTextRange = document.selection.createRange();
+						var strSelectedText = objSelectedTextRange.text;
+						var objRegEx = new RegExp("(ht|f)tps?:\/\/");
+						var strProtocol = "";
+						if (strSelectedText.length == 0)
+						{
+							alert("Please select an image URL within the article text to convert.");
+							return false;
+						}
+						else
+						{
+							if (!objRegEx.test(strSelectedText)) strProtocol = "http://";
+						}
+						
+						var URI = strProtocol + strSelectedText;
+
+						var offset = 0;
+						objSelectedTextRange.text = "<img src=\"" + URI + "\" />";
+						offset = 4;
+			       
+						if (strSelectedText.length == 0)
+						{
+							objSelectedTextRange.move("character", -offset);
+							objSelectedTextRange.select();
+						}
+					}
+					else
+					{
+						var strAppendText = "<img src=\"\"" + strTarget + " />";
+						objTextArea.value += strAppendText;
+						objTextArea.focus();
+					}
+				}
+				return false;
+			}
+			
+			function InsertTable() 
+			{
+				var objTextArea = document.Form1.inputarea;
+				if (objTextArea)
+				{
+					var iRows;
+					var iCols;
+					var strInsertText;
+
+					iRows = document.Form1.tablerows.value;
+					iCols = document.Form1.tablecols.value;
+
+					if (iRows > 99)
+					{
+						alert("Trust me, you don't want to make a table with " + iRows + " rows.");
+						document.Form1.tablerows.value = "";
+						return false;
+					}
+
+					if (iCols > 99)
+					{
+						alert("Trust me, you don't want to make a table with " + iCols + " columns.");
+						document.Form1.tablecols.value = "";
+						return false;
+					}
+
+					strInsertText = "<table border=1 cellpadding=1 cellspacing=1>";
+					for(i=0; i<iRows; i++)
+					{
+						strInsertText += "\n\t<tr>";
+						for(j=0; j<iCols; j++)
+						{
+							strInsertText += "\n\t\t<td>&nbsp;</td>";
+						}
+						strInsertText += "\n\t</tr>";	
+					}
+					strInsertText += "\n</table>";
+
+					if (document.selection && document.selection.createRange)
+					{
+						objTextArea.focus();
+						var objSelectedTextRange = document.selection.createRange();
+						var strSelectedText = objSelectedTextRange.text;
+						objSelectedTextRange.text = strInsertText + strSelectedText;
+					}
+					else
+					{
+						objTextArea.value += strInsertText;
+						objTextArea.focus();
+					}
+
+				}				
+				return false;
+			}
+
+			function UseOtherTag()
+			{
+				var strTag = document.Form1.othertag.options[document.Form1.othertag.selectedIndex].text;
+				
+				if (strTag == "hr/")
+				{
+					InsertText('<hr />');
+					return false;
+				}
+
+				var StartTag = "<" + strTag + ">";
+				var EndTag   = "</" + strTag + ">";
+				
+				var objTextArea = document.Form1.inputarea;
+				if (objTextArea)
+				{
+					if (document.selection && document.selection.createRange)
+					{
+						objTextArea.focus();
+						var objSelectedTextRange = document.selection.createRange();
+						var strSelectedText = objSelectedTextRange.text;
+						var nStrtLen = StartTag.length;
+						var nEndLen  = EndTag.length;
+						var nSelLen  = strSelectedText.length;
+						
+						if (strSelectedText.substr(0, nStrtLen) == StartTag &&
+							strSelectedText.substr(nSelLen-nEndLen) == EndTag)
+						{
+							objSelectedTextRange.text = strSelectedText.substr(nStrtLen, nSelLen-nStrtLen-nEndLen);
+						}
+						else
+							objSelectedTextRange.text = StartTag + strSelectedText + EndTag;
+							
+						if (strSelectedText.length == 0)
+						{
+							objSelectedTextRange.move("character", -(strTag.length + 3));
+							objSelectedTextRange.select();
+						}
+						objTextArea.focus();
+					}
+					else
+					{
+						var strAppendText = StartTag + EndTag;
+						objTextArea.value += strAppendText;
+						objTextArea.focus();
+					}
+				}
+				return false;				
+			}
+
+			function SaveHTMLinTextarea() 
+			{
+				var tempwindow = window.open();
+				
+				tempwindow.document.write(Form1.inputarea.value);
+				tempwindow.document.execCommand("SaveAs");
+				tempwindow.close();						
+			}
+			
+			function OpenHTMLDocToTextarea()
+			{
+				var tempwindow = window.open();
+								
+				tempwindow.document.execCommand("Open");
+
+				tempwindow.alert("Sorry, but you will have to copy/paste this HTML into the Article Helper manually.");
+				
+				tempwindow.location = "view-source:"+ tempwindow.location.href;
+				
+				tempwindow.close();
+			}
+
+			
+		</script>
+		<style> H1, H2, H3, H4, H5, TH { font-weight: bold; }
+	H2, H3, H5 { color: #ff9900; }
+	H1 { font-size: 16pt; }
+	H2 { font-size: 13pt; }
+	H3 { font-family: Arial, sans-serif; font-size: 11pt; }
+	H4 { font-size: 10pt; margin-top: 2px; margin-bottom: 0px; }
+	H5 { font-size: 9pt; font-weight: bold; margin-bottom: 2px; }
+	H6 { color: #626262; font-size: 65%; font-weight: normal; }
+	CODE { color: #990000; font-family: "Courier New", Courier, mono; }
+	PRE { background-color: #FBEDBB; padding: 7pt; background-image: url(/images/codebg.gif); font: 9pt "Courier New", Courier, mono; white-space: pre; width: 100%; /*overflow: auto;*/ }
+	TD { font: 9pt "Arial"; }
+	</style>
+	</HEAD>
+	<body bgcolor="#ff9900" onLoad="if (IsIE() == false) document.write('This page requires Microsoft Internet Explorer.');">
+		<form name="Form1" id="Form1" method="post" runat="server">
+			<table width="100%" height="300" border="0" cellpadding="2" cellspacing="0">
+				<tr>
+					<td colspan="3">
+						<p>
+							<big><b>Article Helper 1.3</b></big><br>
+							<small>Type up your Code Project articles offline and preview them all on one page.</small>
+						</p>
+						<p></p>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2">&nbsp;</td>
+					<td>
+						<button onclick="OpenHTMLDocToTextarea()" type="button" ID="Button2">Open HTML file...</button>
+						<button onclick="SaveHTMLinTextarea()" type="button" ID="Button3">Save As...</button>
+					</td>
+				</tr>
+				<tr valign="top">
+					<td width="55">
+						<button onclick="ToggleWrapSelection('b');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<b>B</b></button><br>
+						<button onclick="ToggleWrapSelection('i');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<i>I</i></button><br>
+						<button onclick="ToggleWrapSelection('u');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<u>U</u></button><br>
+						<button onclick="ToggleWrapSelection('strike');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<strike>S</strike></button><br>
+						<button onclick="InLinkErAte(false);ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">link</button><br>
+						<button onclick="InLinkErAte(true);ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">link [^]</button><br>
+						<button onclick="ToggleWrapSelection('p');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">p</button><br>
+						<button onclick="InsertText('<br />');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">br/</button><br>
+						<button onclick="InsertText('lt');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">&lt;</button><br>
+						<button onclick="InsertText('gt');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">&gt;</button><br>
+						<button onclick="InsertText('amp');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">&amp;</button><br>
+						<button onclick="InsertText('space');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">space</button><br>
+					</td>
+					<td width="55">
+						<button onclick="ToggleWrapSelection('big');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center" ID="Button1">BIG</button>
+						<button onclick="ToggleWrapSelection('small');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<small>small</small></button><br>
+						<button onclick="ToggleWrapSelection('sup');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">sup</button><br>
+						<button onclick="ToggleWrapSelection('sub');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">sub</button><br>
+						<button onclick="ToggleWrapSelection('code');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<code>code</code></button><br>
+						<button onclick="ToggleWrapSelection('pre');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">
+							<tt>pre</tt></button><br>
+						<button onclick="ToggleWrapSelection('h2');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">H2</button><br>
+						<button onclick="ImageErAte();ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">img</button>
+						<button onclick="ToggleWrapSelection('ol');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">ol</button>
+						<button onclick="ToggleWrapSelection('ul');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">ul</button>
+						<button onclick="ToggleWrapSelection('li');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">li</button>
+						<button onclick="InsertText('quot');ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">quot</button>
+					</td>
+					<td rowspan=2>
+						<TEXTAREA name="inputarea" id="inputarea" style="FONT-SIZE: 10pt; Z-INDEX: 101; WIDTH: 100%; COLOR: black; FONT-FAMILY: 'Courier New'; HEIGHT: 100%; BACKGROUND-COLOR: white; TEXT-ALIGN: left" rows="8" cols="35" OnKeyUp="ShowPreview();"></TEXTAREA>
+					</td>
+				</tr>
+				<tr>
+					<td class="MYFONT" colspan=2 width="110" valign="top">
+						<button onclick="InsertTable();ShowPreview();" type="button" style="WIDTH: 50px; TEXT-ALIGN: center">table</button><br/>
+						<small style="font: 8pt;">Rows: </small><input name="tablerows" id="tablerows" type="text" size=2 style="Width: 20px; font: 8pt">&nbsp;
+						<small style="font: 8pt;">Cols: </small><input name="tablecols" id="tablecols" type="text" size=2 style="Width: 20px; font: 8pt"><br/><br/>
+						<small style="font: 8pt;">other tags:</small><br/><select name="othertag" id="othertag" style="Width: 110px;">
+							<option>blockquote</option>
+							<option>center</option>
+							<option>cite</option>
+							<option>div</option>
+							<option>dl</option>
+							<option>dt</option>
+							<option>dd</option>
+							<option>em</option>
+							<option>H1</option>
+							<option>H3</option>
+							<option>H4</option>
+							<option>H5</option>
+							<option>H6</option>
+							<option>hr/</option>
+							<option>iframe</option>
+							<option>marquee</option>
+							<option>tt</option>
+						</select><br/><button onclick="UseOtherTag();ShowPreview();">use</button>
+					</td>
+				</tr>
+				<tr>
+					<td colspan=2></td>
+					<td valign=top>
+						<button onclick="SelectAll()" type="button">Select All</button>
+						<button onclick="CutToClipBoard();ShowPreview();" type="button">Cut</button>
+						<button onclick="CopyToClipBoard()" type="button">Copy</button>
+						<button onclick="PastFromClipBoard();ShowPreview();" type="button">Paste</button>
+						<button onclick="DeleteSelectedText();ShowPreview();" type="button">Delete</button>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<button onclick="ShowPreview()" type="button">Update Preview</button>
+					</td>
+				</tr>
+			</table>
+		</form>
+		<div name="previewarea" id="previewarea" style="WIDTH: 100%; HEIGHT: 300px; BACKGROUND-COLOR: #ffffff"></div>
+	</body>
+</HTML>

@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("ToolManager")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Pollstar")]
+[assembly: AssemblyCompany("Miszou")]
 [assembly: AssemblyProduct("ToolManager")]
-[assembly: AssemblyCopyright("Copyright © Pollstar 2007")]
+[assembly: AssemblyCopyright("Copyright © Miszou 2007")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

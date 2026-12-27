@@ -26,3 +26,7 @@ Published on CodeProject in August 2007 (C# 2.0, .NET 2.0). The full article is 
 
 Open `ToolManagerDemo.sln` in Visual Studio. The demo uses the
 [Silk icons](http://www.famfamfam.com/lab/icons/silk/) by Mark James.
+
+## License
+
+[MIT](LICENSE). The Silk icons are the work of Mark James and are covered by their own license.
